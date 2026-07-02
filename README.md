@@ -26,21 +26,21 @@ ludzki przy klasyfikacji crashy.
 ## Architektura — trzy warstwy
 
 ```
-        ┌──────────────────────────────────────────────────────────┐
-        │  scripts/  (Bash)   — orkiestracja i inicjowanie środowiska │
-        │    init_env.sh · run_fuzz.sh · teardown.sh                 │
-        └───────────────┬──────────────────────────────────────────┘
+    ┌──────────────────────────────────────────────────────────────────┐
+    │  scripts/  (Bash)   — orkiestracja i inicjowanie środowiska      │
+    |      init_env.sh · run_fuzz.sh · teardown.sh                     │
+    └────────────────────┬─────────────────────────────────────────────┘
                         │ buduje + uruchamia
         ┌───────────────▼──────────────────────────────────────────┐
-        │  fuzzer/  (Python)  — silnik kampanii                      │
-        │    fuzzer.py    pętla: mutacja → wykonanie → walidacja      │
-        │    mutations.py strategie mutacji (AFL-podobne)            │
-        │    validator.py crash oracle + deduplikacja po sygnaturze  │
+        │  fuzzer/  (Python)  — silnik kampanii                    │
+        │    fuzzer.py    pętla: mutacja → wykonanie → walidacja   │
+        │    mutations.py strategie mutacji (AFL-podobne)          │
+        │    validator.py crash oracle + deduplikacja po sygnaturze│
         └───────────────┬──────────────────────────────────────────┘
                         │ podaje wejście na stdin, czyta wynik
         ┌───────────────▼──────────────────────────────────────────┐
-        │  target/  (C + ASan) — badany cel binarny                 │
-        │    vulnerable_parser.c   parser prostego protokołu tekst.  │
+        │  target/  (C + ASan) — badany cel binarny                │
+        │    vulnerable_parser.c   parser prostego protokołu tekst.│
         └──────────────────────────────────────────────────────────┘
 
         .github/workflows/fuzz-ci.yml — ten sam potok w CI (GitHub Actions)
