@@ -1,0 +1,4 @@
+SET host=localhost
+SET port=8080
+AUTH s3cr3t
+QUIT

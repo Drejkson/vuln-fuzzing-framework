@@ -1,0 +1,64 @@
+name: fuzz-ci
+
+# Potok CI wykrywania podatności:
+#   1. inicjuje środowisko i buduje cel z AddressSanitizer,
+#   2. uruchamia krótką kampanię fuzzingową (smoke test),
+#   3. publikuje wykryte crashe jako artefakty builda.
+#
+# W tym repozytorium cel ZAWIERA celowe podatności, więc kampania regresyjna
+# ("regression") świadomie NIE przerywa buildu na crashu — zamiast tego zbiera
+# i raportuje znaleziska. W realnym projekcie flagę --fail-on-crash włącza się,
+# aby nowe crashe blokowały merge (bramka bezpieczeństwa).
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+  workflow_dispatch:      # możliwość ręcznego uruchomienia z UI GitHuba
+
+jobs:
+  fuzz:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Pobranie repozytorium
+        uses: actions/checkout@v4
+
+      - name: Ustawienie Pythona
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Instalacja zależności systemowych
+        run: sudo apt-get update && sudo apt-get install -y gcc make
+
+      - name: Inicjalizacja środowiska i build celu (ASan)
+        run: |
+          chmod +x scripts/*.sh
+          ./scripts/init_env.sh
+
+      - name: Kampania fuzzingowa (smoke test)
+        run: |
+          ./scripts/run_fuzz.sh 4000
+
+      - name: Podsumowanie wyników
+        if: always()
+        run: |
+          echo "### Wynik kampanii fuzzingowej" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f findings/report.json ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat findings/report.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "Brak raportu — kampania nie wygenerowała findings/report.json" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Publikacja wykrytych crashy
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: fuzz-findings
+          path: findings/
+          if-no-files-found: warn
+          retention-days: 14

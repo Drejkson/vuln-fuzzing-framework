@@ -1,0 +1,18 @@
+# Artefakty budowania
+build/
+*.o
+*.out
+
+# Wyniki kampanii fuzzingowej
+findings/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Edytory / systemy
+.vscode/
+.idea/
+.DS_Store

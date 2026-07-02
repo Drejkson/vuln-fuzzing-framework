@@ -1,0 +1,3 @@
+HEX 41424344
+LOG czesc
+QUIT

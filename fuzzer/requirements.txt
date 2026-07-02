@@ -1,0 +1,3 @@
+# Fuzzer korzysta wyłącznie z biblioteki standardowej Pythona (3.8+).
+# Ten plik pozostaje pusty celowo — brak zależności zewnętrznych ułatwia
+# uruchomienie w dowolnym środowisku CI bez instalacji pakietów.
