@@ -29,7 +29,7 @@ ludzki przy klasyfikacji crashy.
     ┌──────────────────────────────────────────────────────────────────┐
     │  scripts/  (Bash)   — orkiestracja i inicjowanie środowiska      │
     |      init_env.sh · run_fuzz.sh · teardown.sh                     │
-    └────────────────────┬─────────────────────────────────────────────┘
+    └───────────────────┬──────────────────────────────────────────────┘
                         │ buduje + uruchamia
         ┌───────────────▼──────────────────────────────────────────┐
         │  fuzzer/  (Python)  — silnik kampanii                    │
